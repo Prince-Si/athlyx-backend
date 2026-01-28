@@ -1,0 +1,173 @@
+✅ Correct Architecture (Used by Real Companies)
+
+We will:
+
+✔ Generate RSA keys ONCE
+✔ Store them as files (.pem)
+✔ Load same keys in dev + prod
+✔ Tokens survive restarts
+✔ Works on multiple servers
+
+This is how Google, GitHub, AWS do it.
+
+STEP 1 — Generate RSA keys (one time only)
+
+Run this in terminal (Git Bash / WSL / Linux / Mac):
+
+openssl genrsa -out private.pem 2048
+openssl rsa -in private.pem -pubout -out public.pem
+
+
+Now you have:
+
+private.pem
+public.pem
+
+
+⚠️ NEVER commit private.pem to GitHub.
+
+STEP 2 — Place keys in your project
+
+Create folder:
+
+src/main/resources/keys/
+
+
+Put files:
+
+src/main/resources/keys/private.pem
+src/main/resources/keys/public.pem
+
+STEP 3 — Update application.yml
+app:
+  jwt:
+    key-mode: file
+    public-key: classpath:keys/public.pem
+    private-key: classpath:keys/private.pem
+
+
+Now dev and prod both use same mechanism.
+
+STEP 4 — Replace your JwtConfig completely
+🔥 FINAL PRODUCTION-GRADE JwtConfig
+@Configuration
+public class JwtConfig {
+
+    @Value("${app.jwt.public-key}")
+    private Resource publicKeyResource;
+
+    @Value("${app.jwt.private-key}")
+    private Resource privateKeyResource;
+
+    @Bean
+    public RSAKey rsaKey() throws Exception {
+        RSAPublicKey publicKey = loadPublicKey();
+        RSAPrivateKey privateKey = loadPrivateKey();
+
+        return new RSAKey.Builder(publicKey)
+                .privateKey(privateKey)
+                .keyID("athlyx-key")
+                .build();
+    }
+
+    @Bean
+    public JWKSource<SecurityContext> jwkSource(RSAKey rsaKey) {
+        JWKSet jwkSet = new JWKSet(rsaKey);
+        return (selector, context) -> selector.select(jwkSet);
+    }
+
+    @Bean
+    public JwtDecoder jwtDecoder(RSAKey rsaKey) {
+        return NimbusJwtDecoder.withPublicKey(rsaKey.toRSAPublicKey()).build();
+    }
+
+    @Bean
+    public JwtEncoder jwtEncoder(JWKSource<SecurityContext> jwkSource) {
+        return new NimbusJwtEncoder(jwkSource);
+    }
+
+    // ---------- key loaders ----------
+
+    private RSAPublicKey loadPublicKey() throws Exception {
+        String key = new String(publicKeyResource.getInputStream().readAllBytes());
+        key = key.replaceAll("-----BEGIN PUBLIC KEY-----", "")
+                 .replaceAll("-----END PUBLIC KEY-----", "")
+                 .replaceAll("\\s+", "");
+
+        byte[] decoded = Base64.getDecoder().decode(key);
+        X509EncodedKeySpec spec = new X509EncodedKeySpec(decoded);
+        return (RSAPublicKey) KeyFactory.getInstance("RSA").generatePublic(spec);
+    }
+
+    private RSAPrivateKey loadPrivateKey() throws Exception {
+        String key = new String(privateKeyResource.getInputStream().readAllBytes());
+        key = key.replaceAll("-----BEGIN PRIVATE KEY-----", "")
+                 .replaceAll("-----END PRIVATE KEY-----", "")
+                 .replaceAll("\\s+", "");
+
+        byte[] decoded = Base64.getDecoder().decode(key);
+        PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(decoded);
+        return (RSAPrivateKey) KeyFactory.getInstance("RSA").generatePrivate(spec);
+    }
+}
+
+STEP 5 — Delete old in-memory logic
+
+Remove completely:
+
+@Value("${app.jwt.key-mode}")
+private String keyMode;
+
+@Bean
+public KeyPair keyPair() { ... }
+
+
+You no longer generate keys dynamically.
+
+STEP 6 — How this now works
+Spring Boot Start
+      ↓
+Loads private.pem + public.pem
+      ↓
+Signs JWT using private key
+      ↓
+Verifies JWT using public key
+
+
+Restart server:
+
+✅ Old tokens still valid
+✅ Users stay logged in
+✅ Multiple servers accept same token
+
+STEP 7 — Production deployment
+
+In prod:
+
+/opt/athlyx/keys/private.pem
+/opt/athlyx/keys/public.pem
+
+
+application-prod.yml:
+
+app:
+  jwt:
+    public-key: file:/opt/athlyx/keys/public.pem
+    private-key: file:/opt/athlyx/keys/private.pem
+
+
+Same code — only path changes.
+
+🔐 Security Rules
+File	Rule
+private.pem	NEVER in Git
+public.pem	OK in Git
+private.pem	chmod 600
+Final Result
+
+Your JWT system becomes:
+
+✔ Restart-safe
+✔ Cluster-safe
+✔ Production-grade
+✔ Enterprise standard
