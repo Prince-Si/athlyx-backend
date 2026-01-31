@@ -5,6 +5,7 @@ import java.security.Principal;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -41,6 +42,11 @@ public class UserProfileController {
 	@GetMapping("/profile")
 	public ResponseEntity<?> getProfile(Principal principal){
 		return ResponseEntity.ok(userProfileSerivce.getProfileDetails(principal.getName()));
+	}
+	
+	@GetMapping("/profile/u/{username}")
+	public ResponseEntity<?> getPublicProfile(@PathVariable String username){
+		return ResponseEntity.ok(userProfileSerivce.getProfileDetails(username));
 	}
 	
 	
