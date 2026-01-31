@@ -53,7 +53,7 @@ public class SecurityConfig {
 		jwtAuthConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
 
 		http
-		.securityMatcher("/user/**")
+		.securityMatcher("/user/**","/api/v1/**")
 		.csrf(csrf -> csrf.disable())
 		.cors(c -> {}) // configure in CorsConfig
 				.sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
