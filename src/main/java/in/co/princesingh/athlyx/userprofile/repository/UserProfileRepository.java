@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import in.co.princesingh.athlyx.auth.models.User;
 import in.co.princesingh.athlyx.userprofile.entity.UserProfile;
 
 public interface UserProfileRepository extends JpaRepository<UserProfile, Long> {
@@ -13,6 +14,8 @@ public interface UserProfileRepository extends JpaRepository<UserProfile, Long> 
 	 * user → field name in UserProfile and username / email → field names in User hence function name in this way for JPA to auto connect tables
 	 */
 	Optional<UserProfile> findByUser_Email(String email);
+	
+	Optional<UserProfile> findByUser(User user);
 }
 
 /*
