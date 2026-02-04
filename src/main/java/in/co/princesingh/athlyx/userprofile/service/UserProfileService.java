@@ -12,9 +12,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import in.co.princesingh.athlyx.common.exception.EmptyFileException;
+import in.co.princesingh.athlyx.common.exception.InvalidFileTypeException;
 import in.co.princesingh.athlyx.userprofile.dto.UpdateProfileRequest;
 import in.co.princesingh.athlyx.userprofile.dto.UserProfileResponse;
 import in.co.princesingh.athlyx.userprofile.entity.UserProfile;
+import in.co.princesingh.athlyx.userprofile.exception.UserProfileNotFoundException;
 import in.co.princesingh.athlyx.userprofile.repository.UserProfileRepository;
 import jakarta.transaction.Transactional;
 
@@ -40,7 +43,7 @@ public class UserProfileService {
 
 	    UserProfile profile = userProfileRepository
 	            .findByUser_Username(username)
-	            .orElseThrow(() -> new RuntimeException("Profile not found"));
+	            .orElseThrow(() -> new UserProfileNotFoundException(username));
 
 	    if (dto.displayName() != null) {
 	        profile.setDisplayName(dto.displayName());
@@ -78,7 +81,7 @@ public class UserProfileService {
 	public UserProfileResponse getProfileDetails(String username) {
 		UserProfile userProfile = userProfileRepository
 	            .findByUser_Username(username)
-	            .orElseThrow(() -> new RuntimeException("Profile not found"));
+	            .orElseThrow(() -> new UserProfileNotFoundException(username));
 		
 		UserProfileResponse record = new UserProfileResponse(userProfile.getDisplayName(),userProfile.getBio(),
 				userProfile.getHeight(), userProfile.getWeight(),userProfile.getExperienceLevel(),
@@ -92,16 +95,16 @@ public class UserProfileService {
 	public String uploadProfilePhoto(String username, MultipartFile file) {
 
 	    if (file.isEmpty()) {
-	        throw new RuntimeException("File is empty");
+	        throw new EmptyFileException();
 	    }
 
 	    if (!file.getContentType().startsWith("image/")) {
-	        throw new RuntimeException("Only image files allowed");
+	        throw new InvalidFileTypeException(file.getContentType());
 	    }
 
 	    UserProfile profile = userProfileRepository
 	            .findByUser_Username(username)
-	            .orElseThrow(() -> new RuntimeException("Profile not found"));
+	            .orElseThrow(() -> new UserProfileNotFoundException(username));
 
 	    // 1️⃣ Remember old image
 	    String oldImageUrl = profile.getProfileImageUrl();

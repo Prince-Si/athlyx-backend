@@ -39,5 +39,35 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.CONFLICT) // 409
                 .body(ex.getErrors());
     }
+    
+    //global exception
+    @ExceptionHandler(EmptyFileException.class)
+    public ResponseEntity<?> handleEmptyFile(EmptyFileException ex){
+    	
+    	return ResponseEntity
+    			.status(HttpStatus.BAD_REQUEST)
+    			.body(Map.of("message",ex.getMessage()));
+    }
+    
+    @ExceptionHandler(InvalidFileTypeException.class)
+    public ResponseEntity<?> handleInvalidFile(InvalidFileTypeException ex){
+    	return ResponseEntity
+    			.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+    			.body(Map.of("message",ex.getMessage()));
+    }
+    
+    @ExceptionHandler(InvalidFilePathException.class)
+    public ResponseEntity<?> handleInvalidPath(InvalidFilePathException ex) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(FileResourceNotFoundException.class)
+    public ResponseEntity<?> handleFileNotFound(FileResourceNotFoundException ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", ex.getMessage()));
+    }
 
 }

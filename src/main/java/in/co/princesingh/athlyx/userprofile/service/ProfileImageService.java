@@ -7,6 +7,9 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 
+import in.co.princesingh.athlyx.common.exception.FileResourceNotFoundException;
+import in.co.princesingh.athlyx.common.exception.InvalidFilePathException;
+
 //@Service
 //public class ProfileImageService {
 //
@@ -42,15 +45,15 @@ public class ProfileImageService {
             Path uploadPath = Path.of(uploadDir).toAbsolutePath().normalize();
             Path filePath = uploadPath.resolve(filename).normalize();
 
-            // 🔐 Prevent directory traversal
+            //Prevent directory traversal
             if (!filePath.startsWith(uploadPath)) {
-                throw new RuntimeException("Invalid file path");
+                throw new InvalidFilePathException();
             }
 
             Resource resource = new UrlResource(filePath.toUri());
 
             if (!resource.exists() || !resource.isReadable()) {
-                throw new RuntimeException("File not found: " + filename);
+                throw new FileResourceNotFoundException(filename);
             }
 
             return resource;
