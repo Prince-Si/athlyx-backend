@@ -106,11 +106,11 @@ public class UserProfileService {
 	            .findByUser_Username(username)
 	            .orElseThrow(() -> new UserProfileNotFoundException(username));
 
-	    // 1️⃣ Remember old image
+	    // Remember old image
 	    String oldImageUrl = profile.getProfileImageUrl();
 
 	    try {
-	        // 2️⃣ Build new filename
+	        // Build new filename
 	        String extension = Objects.requireNonNull(file.getOriginalFilename())
 	                .substring(file.getOriginalFilename().lastIndexOf("."));
 
@@ -124,18 +124,18 @@ public class UserProfileService {
 
 	        Path newFilePath = uploadPath.resolve(newFileName);
 
-	        // 3️⃣ Save new file
+	        // Save new file
 	        Files.copy(file.getInputStream(), newFilePath, StandardCopyOption.REPLACE_EXISTING);
 
 	        System.out.println("Saving new image to: " + newFilePath.toAbsolutePath());
 
-	        // 4️⃣ Build public URL
+	        // Build public URL
 	        String newImageUrl = publicUrl + "/" + newFileName;
 
-	        // 5️⃣ Update DB first (important!)
+	        // Update DB first (important!)
 	        profile.setProfileImageUrl(newImageUrl);
 
-	        // 6️⃣ Delete old file safely
+	        // Delete old file safely
 	        deleteOldProfilePhoto(oldImageUrl);
 
 	        return newImageUrl;
