@@ -47,4 +47,20 @@ public class JwtService {
                 .encode(JwtEncoderParameters.from(claims))
                 .getTokenValue();
     }
+    
+    public String generateFromUsername(String username) {
+
+        var now = Instant.now();
+
+        var claims = JwtClaimsSet.builder()
+                .issuer(issuer)
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(expirySeconds))
+                .subject(username)
+                .build();
+
+        return jwtEncoder
+                .encode(JwtEncoderParameters.from(claims))
+                .getTokenValue();
+    }
 }

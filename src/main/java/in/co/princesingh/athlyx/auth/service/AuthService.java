@@ -10,8 +10,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import in.co.princesingh.athlyx.auth.dto.AuthResponse;
 import in.co.princesingh.athlyx.auth.dto.RegisterRequest;
 import in.co.princesingh.athlyx.auth.exceptions.UserAlreadyExistsException;
+import in.co.princesingh.athlyx.auth.models.RefreshToken;
 import in.co.princesingh.athlyx.auth.models.Role;
 import in.co.princesingh.athlyx.auth.models.User;
 import in.co.princesingh.athlyx.auth.repository.RoleRepository;
@@ -27,11 +29,12 @@ public class AuthService {
 	private final PasswordEncoder encoder;
 	private final AuthenticationManager authManager;
 	private final JwtService jwtService;
+	private final RefreshTokenService refreshTokenService;
 	
 	private final UserProfileRepository userProfiles;
 
 	public AuthService(UserRepository users, RoleRepository roles, PasswordEncoder encoder,
-			AuthenticationManager authManager, JwtService jwtService, UserProfileRepository userProfiles) {
+			AuthenticationManager authManager, JwtService jwtService, UserProfileRepository userProfiles, RefreshTokenService refreshTokenService) {
 		super();
 		this.users = users;
 		this.roles = roles;
@@ -39,6 +42,7 @@ public class AuthService {
 		this.authManager = authManager;
 		this.jwtService = jwtService;
 		this.userProfiles = userProfiles;
+		this.refreshTokenService = refreshTokenService;
 	}
 
 	@Transactional
@@ -114,8 +118,17 @@ public class AuthService {
 
 	}
 
-	public String login(String username, String rawPassword) {
-		Authentication auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(username, rawPassword));
-		return jwtService.generate(auth);
+	public AuthResponse login(String username, String rawPassword) {
+		Authentication auth = authManager.authenticate(
+		        new UsernamePasswordAuthenticationToken(username, rawPassword)
+		    );
+
+		    String accessToken = jwtService.generate(auth);
+
+		    User user = users.findByUsername(username).orElseThrow();
+
+		    RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
+
+		    return new AuthResponse(accessToken, refreshToken.getToken());
 	}
 }
