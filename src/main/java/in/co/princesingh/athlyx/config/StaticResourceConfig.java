@@ -11,11 +11,17 @@ public class StaticResourceConfig implements WebMvcConfigurer {
 
     @Value("${file.upload-dir}")
     private String uploadDir;
+    
+    @Value("${file.log-media-upload-dir}")
+    private String logMediaUploadDir;
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/media/profile-photos/**")
                 .addResourceLocations("file:" + uploadDir + "/");
+        
+        registry.addResourceHandler("/media/logs_media/**")
+        .addResourceLocations("file:" + logMediaUploadDir + "/");
     }
 }
 //the above will serve the file at: http://localhost:8081/media/profile-photos/abc.jpg  (DEV ONLY)
