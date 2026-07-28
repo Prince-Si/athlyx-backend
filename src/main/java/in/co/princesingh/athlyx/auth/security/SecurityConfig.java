@@ -29,7 +29,7 @@ public class SecurityConfig {
 	@Order(1)
 	SecurityFilterChain publicFilterChain(HttpSecurity http) throws Exception {
 	    http
-	        .securityMatcher("/auth/**", "/actuator/health", "/media/**")
+	        .securityMatcher("/auth/**", "/actuator/**", "/media/**")
 	        .csrf(csrf -> csrf.disable())
 	        .cors(c -> {})
 	        .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
@@ -53,7 +53,7 @@ public class SecurityConfig {
 		jwtAuthConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
 
 		http
-		.securityMatcher("/user/**","/api/v1/**")
+		.securityMatcher("/user/**","/api/v1/**", "/actuator/**")
 		.csrf(csrf -> csrf.disable())
 		.cors(c -> {}) // configure in CorsConfig
 				.sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
