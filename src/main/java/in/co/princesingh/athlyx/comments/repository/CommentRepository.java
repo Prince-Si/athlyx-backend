@@ -1,4 +1,4 @@
-package in.co.princesingh.athlyx.comment.repository;
+package in.co.princesingh.athlyx.comments.repository;
 
 import java.util.List;
 
@@ -10,7 +10,7 @@ import in.co.princesingh.athlyx.auth.models.User;
 
 public interface CommentRepository extends JpaRepository<Comment, Long> {
 
-    // Get all comments of a particular log
+    // Get all comments of a particular log .
     List<Comment> findByLogOrderByCreatedAtAsc(Log log);
 
     // Used later to verify that the logged-in user owns the comment
