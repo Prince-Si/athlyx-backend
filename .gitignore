@@ -13,12 +13,16 @@ target/
 .springBeans
 .sts4-cache
 
-# Spring Boot config
+# Spring Boot configuration
 /src/main/resources/application.properties
-/src/main/resources/application-prod.properties
 /src/main/resources/application-dev.properties
-/src/main/resources/keys/public.pem
+
+# Private keys
 /src/main/resources/keys/private.pem
+/src/main/resources/keys/public.pem
+
+# Never commit generated output
+target/
 
 ### IntelliJ IDEA ###
 .idea
