@@ -42,34 +42,51 @@ pipeline {
             }
         }
 
-        stage('Deploy to Production') {
-            steps {
-                withCredentials([
-                    sshUserPrivateKey(
-                        credentialsId: 'athlyx-prod-ssh',
-                        keyFileVariable: 'SSH_KEY',
-                        usernameVariable: 'SSH_USER'
-                    )
-                ]) {
-                    bat '''
-                        @echo off
 
-                        echo Transferring JAR to production...
+stage('Deploy to Production') {
+    steps {
+        withCredentials([
+            sshUserPrivateKey(
+                credentialsId: 'athlyx-prod-ssh',
+                keyFileVariable: 'SSH_KEY',
+                usernameVariable: 'SSH_USER'
+            )
+        ]) {
+            powershell '''
+                $key = $env:SSH_KEY
 
-                        scp -i "%SSH_KEY%" -o StrictHostKeyChecking=accept-new target/athlyx-0.0.1-SNAPSHOT.jar %SSH_USER%@100.73.65.99:/opt/athlyx-api/athlyx-0.0.1-SNAPSHOT.jar
+                # Remove inherited permissions
+                icacls $key /inheritance:r
 
-                        if errorlevel 1 exit /b 1
+                # Grant access only to SYSTEM and Administrators
+                icacls $key /grant:r "*S-1-5-18:(R)" "*S-1-5-32-544:(R)"
 
-                        echo Restarting production service...
-
-                        ssh -i "%SSH_KEY%" -o StrictHostKeyChecking=accept-new %SSH_USER%@100.73.65.99 "sudo -n systemctl restart athlyx-api && sudo -n systemctl is-active --quiet athlyx-api"
-
-                        if errorlevel 1 exit /b 1
-
-                        echo Production deployment successful!
-                    '''
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Failed to secure SSH private key permissions"
                 }
-            }
+            '''
+
+            bat '''
+                @echo off
+                echo Transferring JAR to production...
+
+                scp -i "%SSH_KEY%" -o StrictHostKeyChecking=accept-new target/athlyx-0.0.1-SNAPSHOT.jar %SSH_USER%@100.73.65.99:/opt/athlyx-api/athlyx-0.0.1-SNAPSHOT.jar
+
+                if errorlevel 1 exit /b 1
+
+                echo Restarting production service...
+
+                ssh -i "%SSH_KEY%" -o StrictHostKeyChecking=accept-new %SSH_USER%@100.73.65.99 "sudo -n systemctl restart athlyx-api && sudo -n systemctl is-active --quiet athlyx-api"
+
+                if errorlevel 1 exit /b 1
+
+                echo Production deployment successful!
+            '''
         }
+    }
+}
+
+
+
     }
 }
