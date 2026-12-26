@@ -2,6 +2,10 @@
 pipeline {
     agent any
 
+    tools {
+            jdk 'java25'
+    }
+
     triggers {
         githubPush()
     }
